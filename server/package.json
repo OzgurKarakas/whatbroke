@@ -6,9 +6,13 @@
     "node": ">=26"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "dev": "node --watch --env-file=.env src/server.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }
