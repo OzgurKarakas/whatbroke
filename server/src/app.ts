@@ -6,6 +6,7 @@ import { env } from "./config/env.ts";
 import cors from "cors";
 import { notFound } from "./middlewares/not-found.ts";
 import { errorHandler } from "./middlewares/error-handler.ts";
+import { apiLimiter } from "./middlewares/rate-limit.ts";
 
 export const app = express();
 
@@ -18,6 +19,8 @@ app.use(
 
 app.use(helmet());
 app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
+
+app.use("/api", apiLimiter);
 
 app.use(express.json());
 
