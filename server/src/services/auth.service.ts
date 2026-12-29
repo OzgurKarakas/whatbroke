@@ -87,3 +87,8 @@ export async function refreshSession(refreshToken: string | undefined) {
 
   return createSession(user);
 }
+
+export async function logoutUser(refreshToken: string | undefined) {
+  if (!refreshToken) return;
+  await RefreshTokenModel.deleteOne({ tokenHash: hashToken(refreshToken) });
+}

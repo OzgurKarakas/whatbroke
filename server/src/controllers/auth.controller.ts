@@ -2,6 +2,7 @@ import type { CookieOptions, Request, RequestHandler, Response } from "express";
 import { env } from "../config/env.ts";
 import {
   loginUser,
+  logoutUser,
   REFRESH_TOKEN_TTL_MS,
   refreshSession,
   registerUser,
@@ -49,4 +50,11 @@ export const refresh: RequestHandler = async (req, res) => {
 
 export const me: RequestHandler = (req, res) => {
   res.json({ user: toPublicUser(req.user!) });
+};
+
+export const logout: RequestHandler = async (req, res) => {
+  await logoutUser(getRefreshCookie(req));
+
+  res.clearCookie("refreshToken", refreshCookieOptions);
+  res.status(204).end();
 };
