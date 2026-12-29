@@ -1,6 +1,11 @@
 import type { CookieOptions, RequestHandler } from "express";
 import { env } from "../config/env.ts";
-import { loginUser, REFRESH_TOKEN_TTL_MS, registerUser } from "../services/auth.service.ts";
+import {
+  loginUser,
+  REFRESH_TOKEN_TTL_MS,
+  registerUser,
+  toPublicUser,
+} from "../services/auth.service.ts";
 import type { LoginInput, RegisterInput } from "../validations/auth.validation.ts";
 
 const refreshCookieOptions: CookieOptions = {
@@ -23,4 +28,8 @@ export const login: RequestHandler<unknown, unknown, LoginInput> = async (req, r
     maxAge: REFRESH_TOKEN_TTL_MS,
   });
   res.json({ user, accessToken });
+};
+
+export const me: RequestHandler = (req, res) => {
+  res.json({ user: toPublicUser(req.user!) });
 };

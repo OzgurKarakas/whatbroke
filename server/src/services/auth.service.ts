@@ -9,7 +9,7 @@ import type { LoginInput, RegisterInput } from "../validations/auth.validation.t
 
 export const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-function toPublicUser(user: UserDocument) {
+export function toPublicUser(user: UserDocument) {
   return {
     id: user.id,
     email: user.email,
