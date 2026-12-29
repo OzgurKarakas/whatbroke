@@ -63,3 +63,27 @@ export async function loginUser({ email, password }: LoginInput) {
 
   return createSession(user);
 }
+
+export async function refreshSession(refreshToken: string | undefined) {
+  if (!refreshToken) {
+    throw createError(401, "Authentication required");
+  }
+
+  const stored = await RefreshTokenModel.findOneAndDelete({ tokenHash: hashToken(refreshToken) });
+
+  if (!stored || stored.expiresAt <= new Date()) {
+    throw createError(401, "Invalid or expired token");
+  }
+
+  const user = await UserModel.findById(stored.user);
+
+  if (!user) {
+    throw createError(401, "Invalid or expired token");
+  }
+
+  if (user.status === "closed") {
+    throw createError(403, "Account is closed");
+  }
+
+  return createSession(user);
+}
