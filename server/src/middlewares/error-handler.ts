@@ -8,7 +8,9 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   }
 
   if (isHttpError(err) && err.expose) {
-    res.status(err.status).json({ error: { message: err.message } });
+    res
+      .status(err.status)
+      .json({ error: { message: err.message, details: err.details as unknown } });
     return;
   }
 
