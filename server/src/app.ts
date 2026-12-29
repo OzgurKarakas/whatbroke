@@ -4,6 +4,9 @@ import { logger } from "./utils/logger.ts";
 import helmet from "helmet";
 import { env } from "./config/env.ts";
 import cors from "cors";
+import { notFound } from "./middlewares/not-found.ts";
+import { errorHandler } from "./middlewares/error-handler.ts";
+import { apiLimiter } from "./middlewares/rate-limit.ts";
 
 export const app = express();
 
@@ -17,8 +20,13 @@ app.use(
 app.use(helmet());
 app.use(cors({ origin: env.WEB_ORIGIN, credentials: true }));
 
+app.use("/api", apiLimiter);
+
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+app.use(notFound);
+app.use(errorHandler);
