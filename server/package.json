@@ -8,6 +8,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "dev": "node --watch --env-file=.env src/server.ts",
+    "seed:admin": "node --env-file=.env src/scripts/seed-admin.ts",
     "test": "vitest run"
   },
   "devDependencies": {
