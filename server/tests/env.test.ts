@@ -34,6 +34,8 @@ describe("env", () => {
     ["MONGODB_URI", undefined],
     ["MONGODB_URI", "http://localhost:27017"],
     ["PORT", "abc"],
+    ["JWT_ACCESS_SECRET", undefined],
+    ["JWT_ACCESS_SECRET", "too-short"],
   ])("exits when %s is %s", async (name, value) => {
     vi.stubEnv(name, value);
 
