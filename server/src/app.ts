@@ -9,6 +9,7 @@ import { notFound } from "./middlewares/not-found.ts";
 import { errorHandler } from "./middlewares/error-handler.ts";
 import { apiLimiter } from "./middlewares/rate-limit.ts";
 import { authRouter } from "./routes/auth.route.ts";
+import { appRouter } from "./routes/app.route.ts";
 
 export const app = express();
 
@@ -32,6 +33,7 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/apps", appRouter);
 
 app.use(notFound);
 app.use(errorHandler);
