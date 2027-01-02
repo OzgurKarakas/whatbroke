@@ -1,9 +1,19 @@
 import createError from "http-errors";
 import mongoose from "mongoose";
-import { AppModel } from "../models/app.model.ts";
+import { AppModel, type AppDocument } from "../models/app.model.ts";
 import { TrackedAppModel } from "../models/tracked-app.model.ts";
 import { parseAppStoreId } from "../utils/app-store-link.ts";
 import { lookupApp } from "./app-store.service.ts";
+
+function toPublicApp(app: AppDocument, countries: string[]) {
+  return {
+    id: app.id,
+    name: app.name,
+    developer: app.developer,
+    iconUrl: app.iconUrl,
+    countries,
+  };
+}
 
 export async function findInAppStore(link: string, countries: string[]) {
   const appStoreId = parseAppStoreId(link);
@@ -41,11 +51,13 @@ export async function addApp(userId: string, link: string, countries: string[]) 
     throw error;
   }
 
-  return {
-    id: app.id,
-    name: app.name,
-    developer: app.developer,
-    iconUrl: app.iconUrl,
-    countries,
-  };
+  return toPublicApp(app, countries);
+}
+
+export async function listApps(userId: string) {
+  const trackedApps = await TrackedAppModel.find({ user: userId })
+    .sort({ createdAt: -1 })
+    .populate<{ app: AppDocument }>("app");
+
+  return trackedApps.map((trackedApp) => toPublicApp(trackedApp.app, trackedApp.countries));
 }
