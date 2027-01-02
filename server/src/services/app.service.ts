@@ -68,3 +68,14 @@ export async function removeApp(userId: string, appId: string) {
     throw createError(404, "App is not in your list");
   }
 }
+
+export async function findApp(userId: string, appId: string) {
+  const app = await AppModel.findById(appId);
+  const trackedApp = await TrackedAppModel.findOne({ user: userId, app: appId });
+
+  if (!app || (!trackedApp && !app.isDemo)) {
+    throw createError(404, "App not found");
+  }
+  const countries = trackedApp?.countries ?? app.collectionStatus.map((status) => status.country);
+  return toPublicApp(app, countries);
+}
