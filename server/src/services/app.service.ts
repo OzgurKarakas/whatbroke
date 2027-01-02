@@ -61,3 +61,10 @@ export async function listApps(userId: string) {
 
   return trackedApps.map((trackedApp) => toPublicApp(trackedApp.app, trackedApp.countries));
 }
+
+export async function removeApp(userId: string, appId: string) {
+  const trackedApp = await TrackedAppModel.findOneAndDelete({ user: userId, app: appId });
+  if (!trackedApp) {
+    throw createError(404, "App is not in your list");
+  }
+}
