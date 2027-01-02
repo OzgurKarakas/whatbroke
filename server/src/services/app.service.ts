@@ -15,13 +15,7 @@ function toPublicApp(app: AppDocument, countries: string[]) {
   };
 }
 
-export async function findInAppStore(link: string, countries: string[]) {
-  const appStoreId = parseAppStoreId(link);
-
-  if (!appStoreId) {
-    throw createError(400, "Invalid App Store link");
-  }
-
+async function lookupInCountries(appStoreId: string, countries: string[]) {
   const results = await Promise.all(countries.map((country) => lookupApp(appStoreId, country)));
   const missingCountries = countries.filter((_country, index) => !results[index]);
   const app = results[0];
@@ -31,6 +25,16 @@ export async function findInAppStore(link: string, countries: string[]) {
   }
 
   return app;
+}
+
+export async function findInAppStore(link: string, countries: string[]) {
+  const appStoreId = parseAppStoreId(link);
+
+  if (!appStoreId) {
+    throw createError(400, "Invalid App Store link");
+  }
+
+  return lookupInCountries(appStoreId, countries);
 }
 
 export async function addApp(userId: string, link: string, countries: string[]) {
@@ -78,4 +82,21 @@ export async function findApp(userId: string, appId: string) {
   }
   const countries = trackedApp?.countries ?? app.collectionStatus.map((status) => status.country);
   return toPublicApp(app, countries);
+}
+
+export async function updateCountries(userId: string, appId: string, countries: string[]) {
+  const trackedApp = await TrackedAppModel.findOne({ user: userId, app: appId }).populate<{
+    app: AppDocument;
+  }>("app");
+
+  if (!trackedApp) {
+    throw createError(404, "App is not in your list");
+  }
+
+  await lookupInCountries(trackedApp.app.appStoreId, countries);
+
+  trackedApp.countries = countries;
+  await trackedApp.save();
+
+  return toPublicApp(trackedApp.app, countries);
 }

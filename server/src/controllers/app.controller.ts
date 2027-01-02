@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
-import { addApp, listApps, removeApp, findApp } from "../services/app.service.ts";
-import type { AddAppInput } from "../validations/app.validation.ts";
+import { addApp, listApps, removeApp, findApp, updateCountries } from "../services/app.service.ts";
+import type { AddAppInput, UpdateAppInput } from "../validations/app.validation.ts";
 
 export const createApp: RequestHandler<unknown, unknown, AddAppInput> = async (req, res) => {
   const app = await addApp(req.user!.id, req.body.link, req.body.countries);
@@ -19,5 +19,13 @@ export const deleteApp: RequestHandler<{ appId: string }> = async (req, res) => 
 
 export const getApp: RequestHandler<{ appId: string }> = async (req, res) => {
   const app = await findApp(req.user!.id, req.params.appId);
+  res.json({ app });
+};
+
+export const updateApp: RequestHandler<{ appId: string }, unknown, UpdateAppInput> = async (
+  req,
+  res,
+) => {
+  const app = await updateCountries(req.user!.id, req.params.appId, req.body.countries);
   res.json({ app });
 };
